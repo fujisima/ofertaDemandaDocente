@@ -333,7 +333,24 @@ normalizar_indicadores_observados_projecao <- function(indicadores_observados) {
 }
 
 resolver_metas_indicadores <- function(indicadores_base, metas) {
-  combinacoes <- unique(indicadores_base[, c("SIGLA_UF", "FAIXA_ETARIA", "TAXA_LIQUIDA_MATRICULA")])
+  combinacoes <- unique(indicadores_base[, c("SIGLA_UF", "FAIXA_ETARIA")])
+  chaves_base <- paste(
+    indicadores_base$SIGLA_UF,
+    indicadores_base$FAIXA_ETARIA,
+    sep = "\r"
+  )
+  chaves_combinacoes <- paste(
+    combinacoes$SIGLA_UF,
+    combinacoes$FAIXA_ETARIA,
+    sep = "\r"
+  )
+  taxa_liquida_disponivel <- vapply(
+    chaves_combinacoes,
+    function(chave) {
+      any(!is.na(indicadores_base$TAXA_LIQUIDA_MATRICULA[chaves_base == chave]))
+    },
+    logical(1)
+  )
 
   metas_taxa_bruta <- resolver_metas_indicador(
     combinacoes = combinacoes,
@@ -346,7 +363,7 @@ resolver_metas_indicadores <- function(indicadores_base, metas) {
     metas = metas,
     indicador = "TAXA_LIQUIDA_MATRICULA",
     exigir_meta = combinacoes$FAIXA_ETARIA != "18 a 19 anos" &
-      !is.na(combinacoes$TAXA_LIQUIDA_MATRICULA)
+      taxa_liquida_disponivel
   )
 
   merge(

@@ -1,0 +1,43 @@
+WITH populacao_por_etapa AS (
+  SELECT
+    COD_MUN,
+    SIGLA,
+    CASE
+      WHEN IDADE BETWEEN 0 AND 3 THEN 'CRE'
+      WHEN IDADE BETWEEN 4 AND 5 THEN 'PRE'
+      WHEN IDADE BETWEEN 6 AND 10 THEN 'AI'
+      WHEN IDADE BETWEEN 11 AND 14 THEN 'AF'
+      WHEN IDADE BETWEEN 15 AND 17 THEN 'EM'
+      WHEN IDADE BETWEEN 18 AND 19 THEN 'POS_EM'
+    END AS ETAPA_ENSINO,
+    ANO,
+    SUM(POPULACAO) AS POPULACAO
+  FROM fujisima_db.marts.tb_estimativa_populacional_municipio_idade
+  WHERE IDADE BETWEEN 0 AND 19
+  GROUP BY
+    COD_MUN,
+    SIGLA,
+    ETAPA_ENSINO,
+    ANO
+)
+
+SELECT
+  COD_MUN,
+  SIGLA,
+  ETAPA_ENSINO,
+  CASE ETAPA_ENSINO
+    WHEN 'CRE' THEN 'Creche'
+    WHEN 'PRE' THEN 'Pre-escola'
+    WHEN 'AI' THEN 'Anos iniciais'
+    WHEN 'AF' THEN 'Anos finais'
+    WHEN 'EM' THEN 'Ensino medio'
+    WHEN 'POS_EM' THEN 'Pos-ensino medio'
+  END AS ETAPA_ENSINO_NOME,
+  ANO,
+  POPULACAO
+FROM populacao_por_etapa
+ORDER BY
+  COD_MUN,
+  ANO,
+  ETAPA_ENSINO
+;

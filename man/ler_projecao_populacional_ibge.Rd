@@ -15,7 +15,7 @@ instalado com o pacote ou \code{"motherduck"} para consultar o MotherDuck.}
 automaticamente. Se informada sem \code{fonte}, a fonte MotherDuck sera usada.}
 }
 \value{
-Data frame com populacao projetada por UF, etapa de ensino e ano.
+Data frame com populacao projetada por UF, faixa escolar esperada e ano.
 }
 \description{
 Ler dados de projecao populacional do IBGE

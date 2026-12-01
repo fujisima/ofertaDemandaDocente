@@ -5,7 +5,7 @@
 \alias{dicionario_indicadores_matricula_observados}
 \title{Dicionario dos indicadores observados de matricula}
 \format{
-Um data frame com 23 linhas e 6 colunas:
+Um data frame com 24 linhas e 6 colunas:
 \describe{
 \item{variavel}{Nome da variavel.}
 \item{descricao}{Descricao curta da variavel.}

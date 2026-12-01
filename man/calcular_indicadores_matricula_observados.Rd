@@ -25,13 +25,17 @@ etaria, como retornado por \code{\link[=ler_matricula_faixaetaria]{ler_matricula
 e incluido como total amplo por faixa etaria.}
 }
 \value{
-Data frame com uma linha por UF, etapa de ensino e ano, contendo os
-componentes dos calculos e os indicadores em percentual. A taxa bruta de
-matricula usa como numerador a soma das matriculas na faixa adequada,
-avancados, defasagem I e defasagem II; \code{MAT_FAIXA_ETARIA} mantem o total
-amplo por faixa etaria quando \code{matriculas_faixaetaria} e informado. As
-taxas de avancados e defasagem usam a populacao da faixa adequada como denominador;
-\code{TIPO_CALCULO_*} indica se o numerador e exato, aproximado ou nao aplicavel.
+Data frame com uma linha por UF, faixa etaria e ano, contendo os
+componentes dos calculos e os indicadores em percentual. A coluna
+\code{ETAPA_ENSINO_ADEQUADA} identifica a etapa esperada para a faixa etaria,
+quando aplicavel. A taxa bruta de matricula usa como numerador a soma das
+matriculas na faixa adequada, avancados, defasagem I e defasagem II;
+\code{MAT_FAIXA_ETARIA} mantem o total amplo por faixa etaria quando
+\code{matriculas_faixaetaria} e informado. As taxas de avancados e defasagem
+usam a populacao da faixa etaria como denominador; \code{RZ_AVANCADOS},
+\code{RZ_DEF_1} e \code{RZ_DEF_2} indicam a razao de cada taxa no excesso da taxa
+bruta sobre a taxa liquida; \verb{TIPO_CALCULO_*} indica se o numerador e exato,
+aproximado ou nao aplicavel.
 }
 \description{
 Calcular indicadores observados de matricula

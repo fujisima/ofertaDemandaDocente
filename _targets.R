@@ -12,6 +12,7 @@ source("R/matriculas_localizacao.R")
 source("R/metas_indicadores.R")
 source("R/projecao_logistica.R")
 source("R/projecao_indicadores_matricula.R")
+source("R/projecao_municipio.R")
 source("R/rascunho_rm.R")
 
 options(ofertaDemandaDocente.sql_dir = "sql")
@@ -57,6 +58,24 @@ list(
     calcular_percentuais_em_localizacao(
       matriculas_em_municipio = matriculas_em_municipio_2025,
       municipios_capital_rm = municipios_capital_rm_2025
+    )
+  ),
+  tar_target(
+    metas_percentual_ept,
+    criar_metas_percentual_ept(
+      percentual_ept = 50,
+      incremento_acima_meta = 10,
+      ano_target = 2036,
+      limite = 100
+    )
+  ),
+  tar_target(
+    percentuais_em_localizacao_projetados,
+    projetar_percentuais_ept(
+      percentuais_observados = percentuais_em_localizacao_2025,
+      metas = metas_percentual_ept,
+      anos = 2026:2036,
+      ano_base = 2025
     )
   ),
   tar_target(
@@ -212,10 +231,61 @@ list(
     compor_matriculas_etapa_projetadas(indicadores_matricula_projetados)
   ),
   tar_target(
+    indicadores_matricula_observados_municipio_arquivo,
+    "inst/extdata/indicadores_matricula_observados_municipio.parquet",
+    format = "file"
+  ),
+  tar_target(
+    indicadores_matricula_observados_municipio,
+    {
+      indicadores_matricula_observados_municipio_arquivo
+      ler_indicadores_matricula_observados_municipio()
+    }
+  ),
+  tar_target(
+    projecao_populacional_municipio_arquivo,
+    "inst/extdata/projecao_populacional_municipio.parquet",
+    format = "file"
+  ),
+  tar_target(
+    projecao_populacional_municipio,
+    {
+      projecao_populacional_municipio_arquivo
+      ler_projecao_populacional_municipio(anos = 2026:2036)
+    }
+  ),
+  tar_target(
+    matriculas_etapa_projetadas_municipio,
+    projetar_matriculas_municipio(
+      indicadores_observados = indicadores_matricula_observados_municipio,
+      populacao = projecao_populacional_municipio,
+      metas = metas_indicadores,
+      matriculas_uf = matriculas_etapa_projetadas,
+      anos = 2026:2036,
+      ano_base = 2025
+    )
+  ),
+  tar_target(
+    diagnostico_ajuste_matriculas_municipio,
+    matriculas_etapa_projetadas_municipio |>
+      dplyr::select(
+        ANO,
+        SIGLA_UF,
+        ETAPA_ENSINO,
+        TOTAL_PRELIMINAR_UF,
+        TOTAL_CONTROLE_UF,
+        FATOR_AJUSTE_UF,
+        DESVIO_RELATIVO_UF
+      ) |>
+      dplyr::distinct() |>
+      dplyr::arrange(dplyr::desc(abs(DESVIO_RELATIVO_UF)))
+  ),
+  tar_target(
     matriculas_etapa_projetadas_localizacao_base,
     compor_matriculas_etapa_projetadas_localizacao(
       indicadores_projetados_localizacao = indicadores_matricula_projetados_localizacao,
       percentuais_em_localizacao = percentuais_em_localizacao_2025,
+      percentuais_em_projetados = percentuais_em_localizacao_projetados,
       ano_referencia_composicao = 2025
     )
   ),

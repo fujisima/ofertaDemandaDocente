@@ -285,7 +285,8 @@ ratear_matriculas_projetadas_por_localizacao <- function(
 compor_matriculas_etapa_projetadas_localizacao <- function(
   indicadores_projetados_localizacao,
   percentuais_em_localizacao,
-  ano_referencia_composicao = 2025
+  ano_referencia_composicao = 2025,
+  percentuais_em_projetados = NULL
 ) {
   validar_colunas(
     indicadores_projetados_localizacao,
@@ -374,6 +375,7 @@ compor_matriculas_etapa_projetadas_localizacao <- function(
   detalhar_ensino_medio_localizacao(
     matriculas_etapa = resultado,
     percentuais_em_localizacao = percentuais_em_localizacao,
+    percentuais_em_projetados = percentuais_em_projetados,
     ano_referencia_composicao = ano_referencia_composicao
   )
 }
@@ -381,7 +383,8 @@ compor_matriculas_etapa_projetadas_localizacao <- function(
 detalhar_ensino_medio_localizacao <- function(
   matriculas_etapa,
   percentuais_em_localizacao,
-  ano_referencia_composicao
+  ano_referencia_composicao,
+  percentuais_em_projetados = NULL
 ) {
   percentuais_referencia <- percentuais_em_localizacao |>
     dplyr::filter(ANO == ano_referencia_composicao) |>
@@ -402,21 +405,53 @@ detalhar_ensino_medio_localizacao <- function(
     )
   }
 
-  chaves_percentuais <- percentuais_referencia |>
-    dplyr::count(NO_UF, GRUPO_LOCALIZACAO, name = "n")
+  if (is.null(percentuais_em_projetados)) {
+    percentuais_composicao <- tidyr::crossing(
+      ANO = unique(as.integer(matriculas_etapa$ANO)),
+      percentuais_referencia
+    )
+    fonte_composicao <- sprintf(
+      "Censo Escolar %s",
+      ano_referencia_composicao
+    )
+  } else {
+    validar_colunas(
+      percentuais_em_projetados,
+      c(
+        "ANO", "NO_UF", "GRUPO_LOCALIZACAO",
+        "P_EM_PROPEDEUTICO", "P_EM_EPT"
+      ),
+      "percentuais_em_projetados"
+    )
+    percentuais_composicao <- percentuais_em_projetados |>
+      dplyr::select(
+        ANO,
+        NO_UF,
+        GRUPO_LOCALIZACAO,
+        P_EM_PROPEDEUTICO,
+        P_EM_EPT
+      )
+    fonte_composicao <- sprintf(
+      "Censo Escolar %s e projecao linear",
+      ano_referencia_composicao
+    )
+  }
+
+  chaves_percentuais <- percentuais_composicao |>
+    dplyr::count(ANO, NO_UF, GRUPO_LOCALIZACAO, name = "n")
   if (any(chaves_percentuais$n != 1)) {
     stop(
       paste(
-        "`percentuais_em_localizacao` deve ter uma linha por UF e grupo",
-        "de localizacao no ano de referencia."
+        "Os percentuais de composicao devem ter uma linha por ano, UF",
+        "e grupo de localizacao."
       ),
       call. = FALSE
     )
   }
 
   pares_incompletos <- xor(
-    is.na(percentuais_referencia$P_EM_PROPEDEUTICO),
-    is.na(percentuais_referencia$P_EM_EPT)
+    is.na(percentuais_composicao$P_EM_PROPEDEUTICO),
+    is.na(percentuais_composicao$P_EM_EPT)
   )
   if (any(pares_incompletos)) {
     stop(
@@ -428,7 +463,7 @@ detalhar_ensino_medio_localizacao <- function(
     )
   }
 
-  percentuais_disponiveis <- percentuais_referencia |>
+  percentuais_disponiveis <- percentuais_composicao |>
     dplyr::filter(!is.na(P_EM_PROPEDEUTICO), !is.na(P_EM_EPT))
   if (
     any(percentuais_disponiveis$P_EM_PROPEDEUTICO < 0) ||
@@ -459,8 +494,9 @@ detalhar_ensino_medio_localizacao <- function(
   ensino_medio <- matriculas_etapa |>
     dplyr::filter(ETAPA_ENSINO == "EM") |>
     dplyr::left_join(
-      percentuais_referencia,
+      percentuais_composicao,
       by = c(
+        "ANO",
         "NO_UF",
         "grupo_localizacao" = "GRUPO_LOCALIZACAO"
       ),
@@ -498,10 +534,7 @@ detalhar_ensino_medio_localizacao <- function(
       ETAPA_ENSINO_DETALHE_NOME = "Ensino medio propedeutico",
       P_COMPOSICAO = P_EM_PROPEDEUTICO,
       ANO_REFERENCIA_COMPOSICAO = as.integer(ano_referencia_composicao),
-      FONTE_COMPOSICAO = sprintf(
-        "Censo Escolar %s",
-        ano_referencia_composicao
-      ),
+      FONTE_COMPOSICAO = fonte_composicao,
       TOTAL_MATRICULAS = dplyr::if_else(
         TOTAL_MATRICULAS == 0 & is.na(P_COMPOSICAO),
         0,
@@ -515,10 +548,7 @@ detalhar_ensino_medio_localizacao <- function(
       ETAPA_ENSINO_DETALHE_NOME = "Ensino medio EPT",
       P_COMPOSICAO = P_EM_EPT,
       ANO_REFERENCIA_COMPOSICAO = as.integer(ano_referencia_composicao),
-      FONTE_COMPOSICAO = sprintf(
-        "Censo Escolar %s",
-        ano_referencia_composicao
-      ),
+      FONTE_COMPOSICAO = fonte_composicao,
       TOTAL_MATRICULAS = dplyr::if_else(
         TOTAL_MATRICULAS == 0 & is.na(P_COMPOSICAO),
         0,

@@ -174,6 +174,70 @@ matriculas_etapa_projetadas |>
   )
 ```
 
+## Projecao municipal controlada
+
+Os indicadores observados e a populacao municipal projetada sao distribuidos
+como snapshots Parquet dentro do pacote. Assim, as projecoes municipais nao
+dependem de credenciais ou de acesso ao MotherDuck em tempo de execucao. A
+populacao municipal projetada mantem fixa, por idade simples, a participacao
+observada em 2025 de cada municipio na respectiva UF. Assim, a soma dos
+municipios reproduz a projecao estadual em cada ano e idade.
+
+Leia os indicadores observados e a populacao municipal:
+
+```r
+indicadores_municipio_observados <-
+  ler_indicadores_matricula_observados_municipio()
+populacao_municipio_projetada <-
+  ler_projecao_populacional_municipio(anos = 2026:2036)
+```
+
+Os leitores aceitam filtros para evitar carregar UFs ou municipios que nao
+serao usados:
+
+```r
+indicadores_pe <- ler_indicadores_matricula_observados_municipio(ufs = "PE")
+populacao_pe <- ler_projecao_populacional_municipio(
+  anos = 2026:2036,
+  ufs = "PE"
+)
+```
+
+Use as mesmas metas e os mesmos totais estaduais projetados para obter a
+projecao municipal controlada:
+
+```r
+matriculas_municipio_projetadas <- projetar_matriculas_municipio(
+  indicadores_observados = indicadores_municipio_observados,
+  populacao = populacao_municipio_projetada,
+  metas = metas,
+  matriculas_uf = matriculas_etapa_projetadas,
+  anos = 2026:2036,
+  ano_base = 2025
+)
+```
+
+Primeiro, o pacote calcula uma projecao preliminar para cada municipio. Depois,
+para cada UF, etapa e ano, calcula o fator:
+
+```text
+FATOR_AJUSTE_UF =
+  MATRICULAS_PROJETADAS_UF / SOMA_MATRICULAS_PRELIMINARES_MUNICIPIOS
+```
+
+Todas as projecoes municipais do grupo recebem o mesmo fator. A tabela final
+preserva `MATRICULAS_PRELIMINARES`, `TOTAL_PRELIMINAR_UF`,
+`TOTAL_CONTROLE_UF`, `FATOR_AJUSTE_UF`, `DESVIO_RELATIVO_UF` e
+`TOTAL_MATRICULAS`, permitindo auditar o efeito do controle estadual. O target
+`diagnostico_ajuste_matriculas_municipio` apresenta uma linha por UF, etapa e
+ano, ordenada pelo maior desvio absoluto antes do controle.
+
+A distribuicao municipal por dependencia administrativa nao integra este
+fluxo. Para creche, pre-escola e ensino fundamental existe uma fonte
+consolidada, mas os dados do ensino medio ainda dependem de tabelas separadas
+que nao foram incorporadas aos snapshots do pacote. Ate essa integracao, a
+saida municipal deve ser interpretada somente como total por etapa.
+
 ## Desenvolvimento
 
 Para atualizar os snapshots Parquet incluídos no pacote, configure o token do
@@ -190,6 +254,8 @@ O script gera:
 inst/extdata/matricula_faixaetaria.parquet
 inst/extdata/matricula_faixaetaria_etapa.parquet
 inst/extdata/projecao_populacional_ibge.parquet
+inst/extdata/indicadores_matricula_observados_municipio.parquet
+inst/extdata/projecao_populacional_municipio.parquet
 ```
 
 Rode os testes a partir da raiz do projeto:

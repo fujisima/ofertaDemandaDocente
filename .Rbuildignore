@@ -15,4 +15,5 @@
 ^explorations$
 ^\.\.Rcheck$
 ^doc$
+^docs$
 ^Meta$

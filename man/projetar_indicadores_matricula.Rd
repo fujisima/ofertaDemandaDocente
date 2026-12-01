@@ -2,7 +2,7 @@
 % Please edit documentation in R/projecao_indicadores_matricula.R
 \name{projetar_indicadores_matricula}
 \alias{projetar_indicadores_matricula}
-\title{Projetar indicadores e matriculas por UF, etapa e ano}
+\title{Projetar indicadores e matriculas por UF, faixa etaria e ano}
 \usage{
 projetar_indicadores_matricula(
   indicadores_observados,
@@ -20,19 +20,20 @@ retornado por \code{\link[=calcular_indicadores_matricula_observados]{calcular_i
 \item{populacao}{Data frame de populacao por etapa, como retornado por
 \code{\link[=ler_projecao_populacional_ibge]{ler_projecao_populacional_ibge()}}.}
 
-\item{metas}{Data frame com as colunas \code{SIGLA_UF}, \code{ETAPA_ENSINO},
+\item{metas}{Data frame com as colunas \code{SIGLA_UF}, \code{FAIXA_ETARIA},
 \code{INDICADOR}, \code{ANO_TARGET} e \code{TARGET}. Use \code{SIGLA_UF = NA} para metas gerais
-por etapa e uma sigla de UF para metas especificas.}
+por faixa etaria e uma sigla de UF para metas especificas.}
 
 \item{anos}{Vetor de anos a projetar. Por padrao, \code{2026:2036}.}
 
 \item{ano_base}{Ano observado usado como ponto inicial. Por padrao, \code{2025}.}
 
-\item{lim}{Limite superior dos indicadores. Por padrao, \code{100}.}
+\item{lim}{Limite superior dos indicadores. Mantido por compatibilidade e
+nao usado na projecao linear.}
 }
 \value{
 Data frame com indicadores e matriculas projetadas.
 }
 \description{
-Projetar indicadores e matriculas por UF, etapa e ano
+Projetar indicadores e matriculas por UF, faixa etaria e ano
 }
