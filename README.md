@@ -232,11 +232,16 @@ preserva `MATRICULAS_PRELIMINARES`, `TOTAL_PRELIMINAR_UF`,
 `diagnostico_ajuste_matriculas_municipio` apresenta uma linha por UF, etapa e
 ano, ordenada pelo maior desvio absoluto antes do controle.
 
-A distribuicao municipal por dependencia administrativa nao integra este
-fluxo. Para creche, pre-escola e ensino fundamental existe uma fonte
-consolidada, mas os dados do ensino medio ainda dependem de tabelas separadas
-que nao foram incorporadas aos snapshots do pacote. Ate essa integracao, a
-saida municipal deve ser interpretada somente como total por etapa.
+A distribuicao municipal por dependencia administrativa e calculada depois do
+controle pelos totais da UF. Para cada municipio e etapa, a participacao das
+redes federal, estadual, municipal e privada observada em 2025 e aplicada aos
+anos projetados. O fluxo inclui creche, pre-escola, anos iniciais, anos finais
+e ensino medio; EJA e educacao especial permanecem fora do escopo.
+
+Quando o municipio nao possui matriculas na etapa em 2025, a funcao usa a
+participacao da UF e, se necessario, a participacao nacional. O target
+`matriculas_rede_projetadas_municipio` preserva o total municipal antes do
+rateio e os campos que identificam a origem da participacao utilizada.
 
 ## Desenvolvimento
 

@@ -99,33 +99,14 @@ A view contém:
 - dependências federal, estadual, municipal e privada;
 - total por município e etapa.
 
-Para o ensino médio:
+O ensino medio foi incorporado a mesma view consolidada das demais etapas. A
+cobertura municipal por rede esta disponivel de 2016 a 2025, sem chaves
+duplicadas, valores nulos ou negativos. A soma das redes federal, estadual,
+municipal e privada coincide com o total municipal em todas as etapas e anos.
 
-```text
-fujisima_db.marts.tb_censo_escolar
-```
-
-Campos relevantes:
-
-```text
-NU_ANO_CENSO
-CO_MUNICIPIO
-NO_MUNICIPIO
-TP_DEPENDENCIA
-QT_MAT_MED
-```
-
-Cobertura disponível: 2023 a 2025. As somas por município e ano coincidem
-exatamente com a tabela municipal de ensino médio no mesmo período.
-
-Códigos de `TP_DEPENDENCIA`:
-
-```text
-1 = Federal
-2 = Estadual
-3 = Municipal
-4 = Privada
-```
+Para o ensino medio, o total da view tambem coincide exatamente com
+`QT_MAT_MED` da tabela municipal por faixa etaria em todos os municipios e
+anos observados.
 
 ## Projeção populacional municipal
 
@@ -333,46 +314,38 @@ matriculas_dependencia(m, e, d, t) =
   matriculas_municipais_controladas(m, e, t)
 ```
 
-Recomenda-se usar a razão entre as somas de 2023 a 2025, em vez de somente
-2025, para reduzir oscilações em municípios pequenos:
+Na primeira versao, a participacao e calculada com o ultimo ano disponivel,
+2025:
 
 ```text
-participacao_2023_2025 =
-  soma_matriculas_dependencia_2023_2025 /
-  soma_matriculas_totais_2023_2025
+participacao_2025 =
+  matriculas_dependencia_2025 /
+  matriculas_totais_2025
 ```
 
-Fallback recomendado quando o município não possui matrículas na etapa:
+Fallback quando o município não possui matrículas na etapa em 2025:
 
-1. último ano municipal com matrícula positiva;
-2. participação da UF na etapa;
-3. participação nacional na etapa.
+1. participação da UF na etapa em 2025;
+2. participação nacional na etapa em 2025.
 
 Campos de auditoria sugeridos:
 
 ```text
 METODO_PARTICIPACAO
-PERIODO_REFERENCIA
+ANO_REFERENCIA
 FONTE_PARTICIPACAO
 USOU_FALLBACK
-NIVEL_FALLBACK
 ```
 
-### Estado atual
+### Implementacao
 
-A distribuição por dependência administrativa ainda não foi implementada nem
-materializada. Essa etapa permanece deliberadamente fora do pipeline: a view
-consolidada atende creche, pré-escola e ensino fundamental, enquanto o ensino
-médio depende de fontes separadas que ainda não foram incorporadas às tabelas
-e aos snapshots usados pelo pacote. A existência de dados de 2023 a 2025 em
-`tb_censo_escolar` permite avaliar a composição recente, mas não substitui a
-integração de uma entrada municipal padronizada por etapa e dependência.
-
-Funções sugeridas:
+A distribuicao inclui somente creche, pre-escola, anos iniciais, anos finais e
+ensino medio. EJA e educacao especial nao entram no calculo. As funcoes sao:
 
 ```r
-calcular_participacao_dependencia_municipio()
-distribuir_matriculas_municipio_dependencia()
+ler_matriculas_rede_municipio_2025()
+calcular_participacoes_rede_municipio()
+distribuir_matriculas_municipio_rede()
 ```
 
 Tabelas sugeridas:
@@ -393,6 +366,7 @@ ler_estimativa_populacional_municipio()
 ler_estimativa_populacional_municipio_idade()
 ler_projecao_populacional_uf_idade()
 ler_projecao_populacional_municipio()
+ler_matriculas_rede_municipio_2025()
 ```
 
 ### População municipal
@@ -410,6 +384,8 @@ projetar_indicadores_matricula_municipio()
 compor_matriculas_etapa_projetadas_municipio()
 controlar_projecao_matriculas_municipio()
 projetar_matriculas_municipio()
+calcular_participacoes_rede_municipio()
+distribuir_matriculas_municipio_rede()
 ```
 
 ## Uso no projeto de planejamento da força de trabalho
@@ -457,6 +433,19 @@ matriculas_municipio_projetadas <- projetar_matriculas_municipio(
   anos = 2026:2036,
   ano_base = 2025
 )
+
+matriculas_rede_2025 <- ler_matriculas_rede_municipio_2025()
+
+participacoes_rede_2025 <- calcular_participacoes_rede_municipio(
+  matriculas_rede_2025,
+  ano_referencia = 2025
+)
+
+matriculas_municipio_rede_projetadas <-
+  distribuir_matriculas_municipio_rede(
+    matriculas_municipio = matriculas_municipio_projetadas,
+    participacoes_rede = participacoes_rede_2025
+  )
 ```
 
 As variáveis `metas` e `matriculas_etapa_projetadas` devem ser produzidas pelo
@@ -478,13 +467,10 @@ fluxo estadual existente no pacote.
 
 ## Pendências
 
-1. Incorporar as tabelas do ensino médio à entrada municipal padronizada por
-   etapa e dependência.
-2. Implementar a distribuição por dependência administrativa.
-3. Definir se a participação por dependência será fixa em 2025 ou suavizada em
-   2023–2025.
-4. Definir cenários de mudança futura na composição por dependência.
-5. Integrar a saída final ao planejamento da força de trabalho docente.
+1. Avaliar futuramente participacoes suavizadas ou tendencias usando a serie
+   2016–2025.
+2. Definir cenarios de mudança futura na composição por dependência.
+3. Integrar a saída final ao planejamento da força de trabalho docente.
 
 ## Convenções importantes
 

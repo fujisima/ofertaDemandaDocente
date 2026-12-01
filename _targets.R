@@ -9,6 +9,7 @@ source("R/projecao_matriculas_integral.R")
 source("R/indicadores_matricula.R")
 source("R/indicadores_observados.R")
 source("R/matriculas_localizacao.R")
+source("R/matriculas_rede.R")
 source("R/metas_indicadores.R")
 source("R/projecao_logistica.R")
 source("R/projecao_indicadores_matricula.R")
@@ -279,6 +280,24 @@ list(
       ) |>
       dplyr::distinct() |>
       dplyr::arrange(dplyr::desc(abs(DESVIO_RELATIVO_UF)))
+  ),
+  tar_target(
+    matriculas_rede_municipio_2025,
+    ler_matriculas_rede_municipio_2025()
+  ),
+  tar_target(
+    participacoes_rede_municipio_2025,
+    calcular_participacoes_rede_municipio(
+      matriculas_rede = matriculas_rede_municipio_2025,
+      ano_referencia = 2025
+    )
+  ),
+  tar_target(
+    matriculas_rede_projetadas_municipio,
+    distribuir_matriculas_municipio_rede(
+      matriculas_municipio = matriculas_etapa_projetadas_municipio,
+      participacoes_rede = participacoes_rede_municipio_2025
+    )
   ),
   tar_target(
     matriculas_etapa_projetadas_localizacao_base,
