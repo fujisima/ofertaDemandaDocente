@@ -88,3 +88,64 @@ test_that("distribuir_matriculas_municipio_rede preserva o total municipal", {
   expect_true(all(resultado$ANO_REFERENCIA == 2025))
   expect_true(all(resultado$TIPO_DADO_REDE == "projetado_participacao_fixa"))
 })
+
+test_that("calcular_participacoes_rede_uf agrega municipios e aplica fallback", {
+  dados <- criar_matriculas_rede_teste()
+  dados$NO_UF <- ifelse(dados$SIGLA_UF == "RO", "Rondonia", "Acre")
+
+  resultado <- calcular_participacoes_rede_uf(
+    dados,
+    ano_referencia = 2025
+  )
+
+  rondonia <- resultado[resultado$SIGLA_UF == "RO", ]
+  acre <- resultado[resultado$SIGLA_UF == "AC", ]
+
+  expect_equal(rondonia$PARTICIPACAO_REDE, c(0.1, 0.2, 0.3, 0.4))
+  expect_equal(acre$PARTICIPACAO_REDE, c(0.1, 0.2, 0.3, 0.4))
+  expect_true(all(rondonia$FONTE_PARTICIPACAO == "uf"))
+  expect_true(all(acre$FONTE_PARTICIPACAO == "brasil"))
+  expect_false(any(rondonia$USOU_FALLBACK))
+  expect_true(all(acre$USOU_FALLBACK))
+})
+
+test_that("distribuir_matriculas_uf_rede preserva o total da UF", {
+  dados <- criar_matriculas_rede_teste()
+  dados$NO_UF <- ifelse(dados$SIGLA_UF == "RO", "Rondonia", "Acre")
+  participacoes <- calcular_participacoes_rede_uf(dados)
+  projecoes <- data.frame(
+    ANO = c(2026, 2026, 2026),
+    SIGLA_UF = c("RO", "AC", "RO"),
+    NO_UF = c("Rondonia", "Acre", "Rondonia"),
+    ETAPA_ENSINO = c("CRE", "CRE", "POS_EM"),
+    ETAPA_ENSINO_NOME = c("Creche", "Creche", "Pos-medio"),
+    TOTAL_MATRICULAS = c(200, 50, 25),
+    stringsAsFactors = FALSE
+  )
+
+  resultado <- distribuir_matriculas_uf_rede(
+    matriculas_uf = projecoes,
+    participacoes_rede = participacoes
+  )
+
+  expect_equal(nrow(resultado), 8)
+  expect_false("POS_EM" %in% resultado$ETAPA_ENSINO)
+  expect_equal(
+    resultado$TOTAL_MATRICULAS[resultado$SIGLA_UF == "RO"],
+    c(20, 40, 60, 80)
+  )
+  expect_equal(
+    resultado$TOTAL_MATRICULAS[resultado$SIGLA_UF == "AC"],
+    c(5, 10, 15, 20)
+  )
+  expect_equal(
+    aggregate(
+      TOTAL_MATRICULAS ~ SIGLA_UF,
+      data = resultado,
+      FUN = sum
+    )$TOTAL_MATRICULAS,
+    c(50, 200)
+  )
+  expect_true(all(resultado$ANO_REFERENCIA == 2025))
+  expect_true(all(resultado$TIPO_DADO_REDE == "projetado_participacao_fixa"))
+})

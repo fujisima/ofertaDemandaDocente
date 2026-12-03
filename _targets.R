@@ -293,6 +293,20 @@ list(
     )
   ),
   tar_target(
+    participacoes_rede_uf_2025,
+    calcular_participacoes_rede_uf(
+      matriculas_rede = matriculas_rede_municipio_2025,
+      ano_referencia = 2025
+    )
+  ),
+  tar_target(
+    matriculas_rede_projetadas_uf,
+    distribuir_matriculas_uf_rede(
+      matriculas_uf = matriculas_etapa_projetadas,
+      participacoes_rede = participacoes_rede_uf_2025
+    )
+  ),
+  tar_target(
     matriculas_rede_projetadas_municipio,
     distribuir_matriculas_municipio_rede(
       matriculas_municipio = matriculas_etapa_projetadas_municipio,
