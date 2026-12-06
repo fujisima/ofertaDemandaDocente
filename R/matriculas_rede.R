@@ -1,16 +1,37 @@
 #' Ler matriculas municipais por rede de ensino em 2025
 #'
-#' Le do MotherDuck as matriculas municipais de creche, pre-escola, anos
-#' iniciais, anos finais e ensino medio, desagregadas entre as redes federal,
-#' estadual, municipal e privada. As linhas de total sao preservadas para
-#' validar o fechamento das redes.
+#' Le as matriculas municipais de creche, pre-escola, anos iniciais, anos
+#' finais e ensino medio, desagregadas entre as redes federal, estadual,
+#' municipal e privada. As linhas de total sao preservadas para validar o
+#' fechamento das redes.
 #'
-#' @param con Conexao opcional com MotherDuck. Se omitida, uma nova conexao
-#'   sera aberta e fechada automaticamente.
+#' @param fonte Fonte dos dados. Use `"pacote"` para ler o snapshot Parquet
+#'   instalado com o pacote ou `"motherduck"` para consultar o MotherDuck.
+#' @param con Conexao opcional com MotherDuck. Usada apenas quando
+#'   `fonte = "motherduck"`. Se omitida, uma nova conexao sera aberta e fechada
+#'   automaticamente. Se informada sem `fonte`, a fonte MotherDuck sera usada.
 #'
 #' @return Data frame com matriculas municipais por etapa e rede em 2025.
 #' @export
-ler_matriculas_rede_municipio_2025 <- function(con = NULL) {
+ler_matriculas_rede_municipio_2025 <- function(
+  fonte = c("pacote", "motherduck"),
+  con = NULL
+) {
+  if (!missing(fonte) && missing(con) && inherits(fonte, "DBIConnection")) {
+    con <- fonte
+    fonte <- "motherduck"
+  }
+
+  if (!missing(con) && missing(fonte)) {
+    fonte <- "motherduck"
+  }
+
+  fonte <- match.arg(fonte)
+
+  if (identical(fonte, "pacote")) {
+    return(read_package_parquet("matriculas_rede_municipio_2025.parquet"))
+  }
+
   if (is.null(con)) {
     con <- motherduck_connect()
     on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)

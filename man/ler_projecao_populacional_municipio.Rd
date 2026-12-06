@@ -14,9 +14,6 @@ ler_projecao_populacional_municipio(
 )
 }
 \arguments{
-\item{fonte}{Fonte dos dados. Use \code{"pacote"} para ler o snapshot Parquet
-instalado com o pacote ou \code{"motherduck"} para consultar o MotherDuck.}
-
 \item{anos}{Anos a consultar. Por padrao, de 2025 a 2036.}
 
 \item{ufs}{Siglas de UF opcionais para filtrar a consulta.}
@@ -28,6 +25,9 @@ as faixas escolares agregadas.}
 
 \item{con}{Conexao opcional com MotherDuck. Se omitida, uma nova conexao
 sera aberta e fechada automaticamente.}
+
+\item{fonte}{Fonte dos dados. Use \code{"pacote"} para ler o snapshot Parquet
+instalado com o pacote ou \code{"motherduck"} para consultar o MotherDuck.}
 }
 \value{
 Data frame com populacao municipal projetada.

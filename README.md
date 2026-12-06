@@ -30,14 +30,16 @@ library(ofertaDemandaDocente)
 ## Dados incluídos no pacote
 
 As funções `ler_matricula_faixaetaria()`,
-`ler_matricula_faixaetaria_etapa()` e `ler_projecao_populacional_ibge()` leem,
-por padrão, snapshots em Parquet incluídos no pacote. Assim, depois da
-instalação, é possível carregar os dados sem configurar conexão com o
-MotherDuck:
+`ler_matricula_faixaetaria_etapa()`,
+`ler_matriculas_rede_municipio_2025()` e
+`ler_projecao_populacional_ibge()` leem, por padrão, snapshots em Parquet
+incluídos no pacote. Assim, depois da instalação, é possível carregar os dados
+sem configurar conexão com o MotherDuck:
 
 ```r
 matriculas <- ler_matricula_faixaetaria()
 matriculas_etapa <- ler_matricula_faixaetaria_etapa()
+matriculas_rede <- ler_matriculas_rede_municipio_2025()
 populacao <- ler_projecao_populacional_ibge()
 ```
 

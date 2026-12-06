@@ -16,6 +16,24 @@ criar_matriculas_rede_teste <- function() {
   )
 }
 
+test_that("ler_matriculas_rede_municipio_2025 le o snapshot do pacote", {
+  resultado <- ler_matriculas_rede_municipio_2025(fonte = "pacote")
+
+  expect_named(
+    resultado,
+    c(
+      "ANO", "SIGLA_UF", "NO_UF", "COD_MUN", "NO_MUNICIPIO",
+      "ETAPA_ENSINO", "REDE_ENSINO", "QT_MAT"
+    )
+  )
+  expect_true(nrow(resultado) > 0)
+  expect_true(all(resultado$ANO == 2025))
+  expect_setequal(
+    unique(resultado$REDE_ENSINO),
+    c("TOTAL", "FEDERAL", "ESTADUAL", "MUNICIPAL", "PRIVADA")
+  )
+})
+
 test_that("calcular_participacoes_rede_municipio usa 2025 e aplica fallbacks", {
   resultado <- calcular_participacoes_rede_municipio(
     criar_matriculas_rede_teste(),

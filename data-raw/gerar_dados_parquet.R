@@ -63,6 +63,15 @@ gerar_dados_parquet <- function() {
     "matricula_faixaetaria_etapa.parquet"
   )
 
+  matriculas_rede <- ler_matriculas_rede_municipio_2025(
+    fonte = "motherduck",
+    con = con
+  )
+  write_data_parquet(
+    matriculas_rede,
+    "matriculas_rede_municipio_2025.parquet"
+  )
+
   write_query_parquet(
     "sql/projecao_populacional.sql",
     "projecao_populacional_ibge.parquet"
